@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AIFluencer — AI Tools for Social Media Creators</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" />
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #ffffff; --bg2: #f8f7ff; --bg3: #f1f0f9;
+      --text: #1a1523; --text2: #6b6585;
+      --border: #e5e3f0;
+      --purple: #7c3aed; --purple-light: #ede9fe; --purple-dark: #5b21b6;
+      --green: #059669; --blue: #0284c7; --orange: #ea580c;
+      --radius: 12px; --radius-sm: 8px; --radius-pill: 999px;
+    }
+    body { font-family: 'Outfit', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* NAV */
+    nav { display: flex; align-items: center; justify-content: space-between; padding: 16px 40px; border-bottom: 1px solid var(--border); background: rgba(255,255,255,0.95); backdrop-filter: blur(12px); position: sticky; top: 0; z-index: 100; }
+    .nav-logo { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 700; color: var(--text); text-decoration: none; }
+    .logo-dot { width: 10px; height: 10px; background: var(--purple); border-radius: 50%; }
+    .nav-links { display: flex; gap: 28px; }
+    .nav-links a { font-size: 14px; color: var(--text2); text-decoration: none; font-weight: 500; cursor: pointer; transition: color 0.2s; }
+    .nav-links a:hover, .nav-links a.active { color: var(--purple); }
+    .nav-right { display: flex; align-items: center; gap: 10px; }
+    .btn-outline { font-size: 13px; font-family: 'Outfit', sans-serif; font-weight: 500; padding: 8px 18px; border: 1.5px solid var(--border); border-radius: var(--radius-pill); background: transparent; color: var(--text); cursor: pointer; transition: all 0.2s; }
+    .btn-outline:hover { border-color: var(--purple); color: var(--purple); }
+    .btn-solid { font-size: 13px; font-family: 'Outfit', sans-serif; font-weight: 600; padding: 8px 20px; border: none; border-radius: var(--radius-pill); background: var(--purple); color: #fff; cursor: pointer; transition: background 0.2s; }
+    .btn-solid:hover { background: var(--purple-dark); }
+
+    /* PAGES */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* HOME PAGE */
+    .hero { text-align: center; padding: 64px 24px 44px; background: linear-gradient(180deg, #f5f3ff 0%, #fff 100%); }
+    .hero-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 5px 14px; background: var(--purple-light); color: var(--purple); border-radius: var(--radius-pill); margin-bottom: 20px; }
+    .hero h1 { font-size: 38px; font-weight: 700; line-height: 1.25; margin-bottom: 14px; }
+    .hero h1 span { color: var(--purple); }
+    .hero p { font-size: 15px; color: var(--text2); max-width: 500px; margin: 0 auto 28px; line-height: 1.65; }
+    .search-wrap { display: flex; align-items: center; gap: 10px; max-width: 440px; margin: 0 auto; background: #fff; border: 1.5px solid var(--border); border-radius: var(--radius-pill); padding: 10px 18px; box-shadow: 0 4px 20px rgba(124,58,237,0.08); transition: border-color 0.2s; }
+    .search-wrap:focus-within { border-color: var(--purple); }
+    .search-wrap i { color: var(--text2); font-size: 17px; }
+    .search-wrap input { flex: 1; border: none; outline: none; font-family: 'Outfit', sans-serif; font-size: 14px; color: var(--text); background: transparent; }
+    .stats { display: flex; justify-content: center; gap: 40px; padding: 28px 24px; border-bottom: 1px solid var(--border); }
+    .stat { text-align: center; }
+    .stat-num { font-size: 22px; font-weight: 700; }
+    .stat-label { font-size: 12px; color: var(--text2); margin-top: 2px; }
+    .filters { display: flex; gap: 8px; padding: 24px 40px 16px; flex-wrap: wrap; align-items: center; }
+    .filters-label { font-size: 13px; font-weight: 600; color: var(--text2); margin-right: 4px; }
+    .chip { font-size: 13px; font-weight: 500; padding: 6px 16px; border-radius: var(--radius-pill); border: 1.5px solid var(--border); background: #fff; color: var(--text2); cursor: pointer; transition: all 0.18s; }
+    .chip:hover { border-color: var(--purple); color: var(--purple); }
+    .chip.active { border-color: var(--purple); color: var(--purple); background: var(--purple-light); }
+    .section-header { display: flex; align-items: center; justify-content: space-between; padding: 0 40px 16px; }
+    .section-header h2 { font-size: 16px; font-weight: 600; }
+    .section-header span { font-size: 13px; color: var(--text2); }
+    .tools-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; padding: 0 40px 60px; }
+    .tool-card { background: #fff; border: 1.5px solid var(--border); border-radius: var(--radius); padding: 20px; cursor: pointer; transition: all 0.2s; display: flex; flex-direction: column; gap: 12px; }
+    .tool-card:hover { border-color: var(--purple); box-shadow: 0 8px 24px rgba(124,58,237,0.1); transform: translateY(-3px); }
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; }
+    .tool-icon { width: 44px; height: 44px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: 20px; }
+    .badge-new { font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: var(--radius-pill); background: #fef3c7; color: #92400e; }
+    .badge-pro { font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: var(--radius-pill); background: var(--purple-light); color: var(--purple-dark); }
+    .tool-card h3 { font-size: 14px; font-weight: 600; }
+    .tool-card p { font-size: 12.5px; color: var(--text2); line-height: 1.55; flex: 1; }
+    .card-footer { display: flex; align-items: center; justify-content: space-between; }
+    .tag { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: var(--radius-pill); }
+    .tag-free { background: #d1fae5; color: #065f46; }
+    .tag-pro { background: var(--purple-light); color: var(--purple-dark); }
+    .card-arrow { width: 28px; height: 28px; border-radius: 50%; background: var(--bg3); display: flex; align-items: center; justify-content: center; font-size: 14px; color: var(--text2); transition: all 0.2s; }
+    .tool-card:hover .card-arrow { background: var(--purple); color: #fff; }
+    .empty { grid-column: 1/-1; text-align: center; padding: 60px 20px; color: var(--text2); }
+    .empty i { font-size: 40px; display: block; margin-bottom: 12px; }
+
+    /* TOOL PAGE */
+    .tool-page { padding: 32px 40px; max-width: 700px; margin: 0 auto; }
+    .tool-page-back { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text2); cursor: pointer; margin-bottom: 24px; border: none; background: none; font-family: 'Outfit', sans-serif; }
+    .tool-page-back:hover { color: var(--purple); }
+    .tool-page-header { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
+    .tool-page-icon { width: 52px; height: 52px; border-radius: var(--radius); display: flex; align-items: center; justify-content: center; font-size: 24px; }
+    .tool-page-title { font-size: 22px; font-weight: 700; }
+    .tool-page-desc { font-size: 14px; color: var(--text2); margin-top: 3px; }
+
+    /* SHARED TOOL STYLES */
+    .t-card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 16px; }
+    .t-label { font-size: 13px; color: var(--text2); margin-bottom: 6px; display: block; }
+    .t-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    .t-row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    .t-mb { margin-bottom: 14px; }
+    select, input[type=text], textarea { width: 100%; font-family: 'Outfit', sans-serif; font-size: 13px; color: var(--text); background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 9px 12px; outline: none; transition: border-color 0.2s; }
+    select:focus, input[type=text]:focus, textarea:focus { border-color: var(--purple); }
+    textarea { resize: vertical; min-height: 80px; }
+    .t-btn { width: 100%; padding: 11px; font-size: 14px; font-weight: 600; font-family: 'Outfit', sans-serif; border-radius: var(--radius-sm); border: none; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: opacity 0.2s; }
+    .t-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .t-btn.purple { background: var(--purple); }
+    .t-btn.green { background: var(--green); }
+    .t-btn.blue { background: var(--blue); }
+    .t-btn.orange { background: var(--orange); }
+    .result-card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 16px; margin-bottom: 10px; transition: border-color 0.2s; }
+    .result-card:hover { border-color: var(--purple); }
+    .rc-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .rc-badge { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: var(--radius-pill); }
+    .rc-text { font-size: 13px; line-height: 1.7; white-space: pre-wrap; }
+    .rc-footer { display: flex; justify-content: flex-end; margin-top: 10px; }
+    .copy-btn { font-size: 12px; color: var(--text2); background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 5px 12px; cursor: pointer; font-family: 'Outfit', sans-serif; transition: all 0.15s; }
+    .copy-btn:hover { color: var(--purple); border-color: var(--purple); }
+    .empty-state { text-align: center; padding: 40px 20px; color: var(--text2); font-size: 13px; border: 1px dashed var(--border); border-radius: var(--radius); }
+    .empty-state i { font-size: 32px; display: block; margin-bottom: 8px; color: var(--border); }
+    .loading-state { text-align: center; padding: 40px 20px; color: var(--text2); font-size: 13px; }
+    .dot-loader { display: flex; gap: 6px; justify-content: center; margin-bottom: 10px; }
+    .dot-loader span { width: 7px; height: 7px; border-radius: 50%; animation: bounce 0.8s infinite; }
+    .dot-loader span:nth-child(2) { animation-delay: 0.15s; }
+    .dot-loader span:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes bounce { 0%,80%,100%{transform:scale(0.7);opacity:0.4} 40%{transform:scale(1);opacity:1} }
+
+    /* HASHTAG SPECIFIC */
+    .ht-section { background: #fff; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px 16px; margin-bottom: 10px; }
+    .ht-sec-title { font-size: 11px; font-weight: 700; color: var(--text2); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 10px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 7px; }
+    .pill { font-size: 12px; font-weight: 500; padding: 4px 12px; border-radius: var(--radius-pill); }
+    .pill-green { background: #d1fae5; color: #065f46; }
+    .pill-blue { background: #e0f2fe; color: #0c4a6e; }
+    .pill-purple { background: var(--purple-light); color: var(--purple-dark); }
+    .copy-all { width: 100%; margin-top: 10px; padding: 9px; font-size: 13px; font-family: 'Outfit', sans-serif; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg2); color: var(--text); cursor: pointer; transition: all 0.2s; }
+    .copy-all:hover { border-color: var(--blue); color: var(--blue); }
+    .legend { display: flex; gap: 14px; margin-bottom: 14px; flex-wrap: wrap; }
+    .legend-item { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text2); }
+    .l-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+    /* BLOG SPECIFIC */
+    .blog-heading { font-size: 18px; font-weight: 700; margin-bottom: 14px; line-height: 1.4; }
+    .blog-word-count { font-size: 12px; color: var(--text2); margin-bottom: 10px; }
+    .blog-body { font-size: 13px; line-height: 1.9; }
+    .blog-body h3 { font-size: 15px; font-weight: 600; margin: 18px 0 8px; }
+
+    /* FOOTER */
+    footer { border-top: 1px solid var(--border); padding: 28px 40px; display: flex; align-items: center; justify-content: space-between; background: var(--bg2); }
+    footer p { font-size: 13px; color: var(--text2); }
+    .footer-links { display: flex; gap: 20px; }
+    .footer-links a { font-size: 13px; color: var(--text2); text-decoration: none; }
+    .footer-links a:hover { color: var(--purple); }
+
+    @media (max-width: 768px) {
+      nav { padding: 14px 20px; }
+      .nav-links { display: none; }
+      .hero h1 { font-size: 26px; }
+      .stats { gap: 20px; flex-wrap: wrap; }
+      .filters, .section-header, .tools-grid { padding-left: 20px; padding-right: 20px; }
+      .tool-page { padding: 24px 20px; }
+      .t-row2, .t-row3 { grid-template-columns: 1fr; }
+      footer { flex-direction: column; gap: 12px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#" onclick="showPage('home')">
+    <div class="logo-dot"></div>
+    AIFluencer
+  </a>
+  <div class="nav-links">
+    <a onclick="showPage('home')" id="nav-tools">Tools</a>
+    <a href="#">Templates</a>
+    <a href="#">Pricing</a>
+    <a href="#">Blog</a>
+  </div>
+  <div class="nav-right">
+    <button class="btn-outline">Log in</button>
+    <button class="btn-solid">Get started free ✦</button>
+  </div>
+</nav>
+
+<!-- ========== HOME PAGE ========== -->
+<div id="page-home" class="page active">
+  <section class="hero">
+    <div class="hero-badge"><i class="ti ti-sparkles"></i> 12+ AI-Powered Tools</div>
+    <h1>AI Tools for <span>Social Media</span> Creators</h1>
+    <p>Viral posts, carousels, infographics aur blog posts — sab kuch AI se banao minutes mein.</p>
+    <div class="search-wrap">
+      <i class="ti ti-search"></i>
+      <input type="text" id="search-input" placeholder="Koi bhi tool dhundho..." />
+    </div>
+  </section>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-num">50,000+</div><div class="stat-label">Creators</div></div>
+    <div class="stat"><div class="stat-num">2M+</div><div class="stat-label">Posts Generated</div></div>
+    <div class="stat"><div class="stat-num">12</div><div class="stat-label">AI Tools</div></div>
+    <div class="stat"><div class="stat-num">4.9★</div><div class="stat-label">Rating</div></div>
+  </div>
+
+  <div class="filters">
+    <span class="filters-label">Filter:</span>
+    <div class="chip active" data-cat="All">All Tools</div>
+    <div class="chip" data-cat="Social">Social Media</div>
+    <div class="chip" data-cat="Design">Design</div>
+    <div class="chip" data-cat="Writing">Writing</div>
+    <div class="chip" data-cat="Video">Video</div>
+    <div class="chip" data-cat="Analytics">Analytics</div>
+  </div>
+
+  <div class="section-header">
+    <h2 id="result-title">All Tools</h2>
+    <span id="result-count">12 tools</span>
+  </div>
+  <div class="tools-grid" id="tools-grid"></div>
+</div>
+
+<!-- ========== HOOK GENERATOR PAGE ========== -->
+<div id="page-hook" class="page">
+  <div class="tool-page">
+    <button class="tool-page-back" onclick="showPage('home')"><i class="ti ti-arrow-left"></i> Wapas jao</button>
+    <div class="tool-page-header">
+      <div class="tool-page-icon" style="background:#fefce8"><i class="ti ti-typography" style="color:#ca8a04;font-size:24px"></i></div>
+      <div><div class="tool-page-title">Hook Generator</div><div class="tool-page-desc">Scroll-stopping hooks jo log ruk jaayein</div></div>
+    </div>
+    <div class="t-card">
+      <div class="t-row2">
+        <div><label class="t-label">Platform</label>
+          <select id="hg-platform"><option>Instagram</option><option>LinkedIn</option><option>YouTube</option><option>Twitter / X</option><option>Facebook</option></select>
+        </div>
+        <div><label class="t-label">Tone</label>
+          <select id="hg-tone"><option>Curiosity</option><option>Bold & Shocking</option><option>Emotional</option><option>Funny</option><option>Motivational</option></select>
+        </div>
+      </div>
+      <div class="t-mb"><label class="t-label">Aapka topic kya hai?</label>
+        <textarea id="hg-topic" placeholder="e.g. Social media se paise kamana, weight loss journey, investing tips..."></textarea>
+      </div>
+      <button class="t-btn purple" id="hg-btn" onclick="runHookGenerator()"><i class="ti ti-sparkles"></i> 5 Hooks Generate Karo</button>
+    </div>
+    <div id="hg-results"><div class="empty-state"><i class="ti ti-typography"></i>Topic dalo — AI 5 viral hooks banayega</div></div>
+  </div>
+</div>
+
+<!-- ========== CAPTION WRITER PAGE ========== -->
+<div id="page-caption" class="page">
+  <div class="tool-page">
+    <button class="tool-page-back" onclick="showPage('home')"><i class="ti ti-arrow-left"></i> Wapas jao</button>
+    <div class="tool-page-header">
+      <div class="tool-page-icon" style="background:#fef3c7"><i class="ti ti-pencil" style="color:#d97706;font-size:24px"></i></div>
+      <div><div class="tool-page-title">Caption Writer</div><div class="tool-page-desc">Engaging captions AI se instantly</div></div>
+    </div>
+    <div class="t-card">
+      <div class="t-row2">
+        <div><label class="t-label">Platform</label>
+          <select id="cw-platform"><option>Instagram</option><option>LinkedIn</option><option>Facebook</option><option>Twitter / X</option><option>YouTube</option></select>
+        </div>
+        <div><label class="t-label">Tone</label>
+          <select id="cw-tone"><option>Professional</option><option>Casual & Friendly</option><option>Funny & Witty</option><option>Inspirational</option><option>Storytelling</option></select>
+        </div>
+      </div>
+      <div class="t-row2">
+        <div><label class="t-label">Language</label>
+          <select id="cw-lang"><option>English</option><option>Hindi</option><option>Hinglish</option></select>
+        </div>
+        <div><label class="t-label">Length</label>
+          <select id="cw-length"><option>Short (1-2 lines)</option><option>Medium (3-5 lines)</option><option>Long (with hashtags)</option></select>
+        </div>
+      </div>
+      <div class="t-mb"><label class="t-label">Post kis baare mein hai?</label>
+        <textarea id="cw-topic" placeholder="e.g. Gym PR, naya product launch, travel photo..."></textarea>
+      </div>
+      <button class="t-btn green" id="cw-btn" onclick="runCaptionWriter()"><i class="ti ti-pencil"></i> 3 Captions Generate Karo</button>
+    </div>
+    <div id="cw-results"><div class="empty-state"><i class="ti ti-message-circle"></i>Topic dalo — AI 3 captions banayega</div></div>
+  </div>
+</div>
+
+<!-- ========== HASHTAG ANALYZER PAGE ========== -->
+<div id="page-hashtag" class="page">
+  <div class="tool-page">
+    <button class="tool-page-back" onclick="showPage('home')"><i class="ti ti-arrow-left"></i> Wapas jao</button>
+    <div class="tool-page-header">
+      <div class="tool-page-icon" style="background:#e0f2fe"><i class="ti ti-hash" style="color:#0284c7;font-size:24px"></i></div>
+      <div><div class="tool-page-title">Hashtag Analyzer</div><div class="tool-page-desc">Best hashtags dhundo apne niche ke liye</div></div>
+    </div>
+    <div class="t-card">
+      <div class="t-row2">
+        <div><label class="t-label">Platform</label>
+          <select id="ha-platform"><option>Instagram</option><option>LinkedIn</option><option>YouTube</option><option>Twitter / X</option></select>
+        </div>
+        <div><label class="t-label">Niche</label>
+          <select id="ha-niche"><option>Fitness & Health</option><option>Finance & Investing</option><option>Business</option><option>Food & Cooking</option><option>Travel</option><option>Fashion</option><option>Tech & AI</option><option>Education</option><option>Motivation</option></select>
+        </div>
+      </div>
+      <div class="t-mb"><label class="t-label">Post topic ya keywords</label>
+        <textarea id="ha-topic" placeholder="e.g. Morning workout, passive income, healthy meal prep..."></textarea>
+      </div>
+      <button class="t-btn blue" id="ha-btn" onclick="runHashtagAnalyzer()"><i class="ti ti-hash"></i> Hashtags Dhundo</button>
+    </div>
+    <div id="ha-results"><div class="empty-state"><i class="ti ti-hash"></i>Topic dalo — AI 3 category mein best hashtags dega</div></div>
+  </div>
+</div>
+
+<!-- ========== BLOG POST GENERATOR PAGE ========== -->
+<div id="page-blog" class="page">
+  <div class="tool-page">
+    <button class="tool-page-back" onclick="showPage('home')"><i class="ti ti-arrow-left"></i> Wapas jao</button>
+    <div class="tool-page-header">
+      <div class="tool-page-icon" style="background:#fff7ed"><i class="ti ti-news" style="color:#ea580c;font-size:24px"></i></div>
+      <div><div class="tool-page-title">Blog Post Generator</div><div class="tool-page-desc">SEO-friendly blog posts seconds mein</div></div>
+    </div>
+    <div class="t-card">
+      <div class="t-mb"><label class="t-label">Blog topic / title</label>
+        <input type="text" id="bp-topic" placeholder="e.g. 5 ways to grow Instagram in 2025..." />
+      </div>
+      <div class="t-row2">
+        <div><label class="t-label">Language</label>
+          <select id="bp-lang"><option>English</option><option>Hindi</option><option>Hinglish</option></select>
+        </div>
+        <div><label class="t-label">Length</label>
+          <select id="bp-length"><option>Short (300-400 words)</option><option>Medium (500-700 words)</option><option>Long (800-1000 words)</option></select>
+        </div>
+      </div>
+      <div class="t-row2">
+        <div><label class="t-label">Tone</label>
+          <select id="bp-tone"><option>Informative</option><option>Conversational</option><option>Motivational</option><option>Professional</option></select>
+        </div>
+        <div><label class="t-label">Target audience</label>
+          <select id="bp-audience"><option>Beginners</option><option>Intermediate</option><option>Experts</option><option>General public</option></select>
+        </div>
+      </div>
+      <div class="t-mb"><label class="t-label">Keywords (optional)</label>
+        <input type="text" id="bp-keywords" placeholder="e.g. Instagram growth, social media tips..." />
+      </div>
+      <button class="t-btn orange" id="bp-btn" onclick="runBlogGenerator()"><i class="ti ti-news"></i> Blog Post Generate Karo</button>
+    </div>
+    <div id="bp-results"><div class="empty-state"><i class="ti ti-news"></i>Topic dalo — AI ek complete blog post likhega</div></div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2025 AIFluencer. Sab rights reserved.</p>
+  <div class="footer-links"><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Contact</a></div>
+</footer>
+
+<script>
+const TOOLS = [
+  { id: "hook", icon: "ti-typography", bg: "#fefce8", color: "#ca8a04", name: "Hook Generator", desc: "Scroll-stopping hooks banao jo log ruk jaayein.", cat: "Writing", tag: "free", isNew: false },
+  { id: "caption", icon: "ti-pencil", bg: "#fef3c7", color: "#d97706", name: "Caption Writer", desc: "Har platform ke liye engaging captions instantly.", cat: "Writing", tag: "free", isNew: false },
+  { id: "hashtag", icon: "ti-hash", bg: "#e0f2fe", color: "#0284c7", name: "Hashtag Analyzer", desc: "Top performing hashtags dhundo apne niche ke liye.", cat: "Analytics", tag: "free", isNew: false },
+  { id: "blog", icon: "ti-news", bg: "#fff7ed", color: "#ea580c", name: "Blog Post Generator", desc: "SEO-friendly blog articles seconds mein banao.", cat: "Writing", tag: "pro", isNew: false },
+  { id: null, icon: "ti-layout-columns", bg: "#d1fae5", color: "#059669", name: "Carousel Creator", desc: "Instagram & LinkedIn ke liye swipe carousels.", cat: "Social", tag: "free", isNew: false },
+  { id: null, icon: "ti-brand-instagram", bg: "#fce7f3", color: "#be185d", name: "Reel Script Writer", desc: "Viral reels ke liye full script ready.", cat: "Video", tag: "pro", isNew: true },
+  { id: null, icon: "ti-photo", bg: "#ede9fe", color: "#7c3aed", name: "Infographic Maker", desc: "Beautiful infographics banao data se automatically.", cat: "Design", tag: "free", isNew: false },
+  { id: null, icon: "ti-calendar", bg: "#f0fdf4", color: "#16a34a", name: "Post Scheduler", desc: "Best time pe posts schedule karo.", cat: "Social", tag: "pro", isNew: false },
+  { id: null, icon: "ti-brand-youtube", bg: "#fef2f2", color: "#dc2626", name: "YouTube Script", desc: "Full YouTube video script AI se banao.", cat: "Video", tag: "pro", isNew: true },
+  { id: null, icon: "ti-palette", bg: "#f5f3ff", color: "#7c3aed", name: "Brand Kit Generator", desc: "Colors, fonts aur logo ideas ek jagah.", cat: "Design", tag: "pro", isNew: false },
+  { id: null, icon: "ti-message-circle", bg: "#ecfeff", color: "#0891b2", name: "Comment Replier", desc: "Smart replies auto-generate karo comments ke liye.", cat: "Social", tag: "free", isNew: true },
+  { id: null, icon: "ti-trending-up", bg: "#f0fdf4", color: "#15803d", name: "Trend Spotter", desc: "Viral trends dhundo aur content ideas pao.", cat: "Analytics", tag: "pro", isNew: false },
+];
+
+let activeFilter = "All", searchQuery = "";
+
+function renderGrid() {
+  const grid = document.getElementById("tools-grid");
+  const title = document.getElementById("result-title");
+  const count = document.getElementById("result-count");
+  const filtered = TOOLS.filter(t => {
+    const matchCat = activeFilter === "All" || t.cat === activeFilter;
+    const matchQ = t.name.toLowerCase().includes(searchQuery) || t.desc.toLowerCase().includes(searchQuery);
+    return matchCat && matchQ;
+  });
+  title.textContent = activeFilter === "All" ? "All Tools" : activeFilter + " Tools";
+  count.textContent = filtered.length + " tools";
+  if (!filtered.length) { grid.innerHTML = '<div class="empty"><i class="ti ti-search-off"></i><p>Koi tool nahi mila.</p></div>'; return; }
+  grid.innerHTML = filtered.map(t => `
+    <div class="tool-card" onclick="${t.id ? `showPage('${t.id}')` : "alert('Yeh tool jald aa raha hai!')"}">
+      <div class="card-top">
+        <div class="tool-icon" style="background:${t.bg}"><i class="ti ${t.icon}" style="color:${t.color}"></i></div>
+        ${t.isNew ? '<span class="badge-new">NEW</span>' : (t.tag === 'pro' ? '<span class="badge-pro">PRO</span>' : '<span></span>')}
+      </div>
+      <h3>${t.name}</h3>
+      <p>${t.desc}</p>
+      <div class="card-footer">
+        <span class="tag ${t.tag === 'pro' ? 'tag-pro' : 'tag-free'}">${t.tag === 'pro' ? '⚡ Pro' : '✓ Free'}</span>
+        <div class="card-arrow"><i class="ti ti-arrow-right"></i></div>
+      </div>
+    </div>
+  `).join("");
+}
+
+document.querySelectorAll(".chip").forEach(c => {
+  c.addEventListener("click", () => {
+    document.querySelectorAll(".chip").forEach(x => x.classList.remove("active"));
+    c.classList.add("active");
+    activeFilter = c.dataset.cat;
+    renderGrid();
+  });
+});
+document.getElementById("search-input").addEventListener("input", e => { searchQuery = e.target.value.toLowerCase(); renderGrid(); });
+
+function showPage(id) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.getElementById("page-" + id).classList.add("active");
+  window.scrollTo(0, 0);
+}
+
+renderGrid();
+
+// ===== SHARED HELPERS =====
+async function callAI(prompt, maxTokens = 1000) {
+  const res = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ model: "claude-sonnet-4-20250514", max_tokens: maxTokens, messages: [{ role: "user", content: prompt }] })
+  });
+  const data = await res.json();
+  const text = data.content.map(b => b.text || "").join("");
+  return JSON.parse(text.replace(/```json|```/g, "").trim());
+}
+
+function loadingHTML(color = "#7c3aed", msg = "AI generate kar raha hai...") {
+  return `<div class="loading-state"><div class="dot-loader"><span style="background:${color}"></span><span style="background:${color}"></span><span style="background:${color}"></span></div><p>${msg}</p></div>`;
+}
+
+function copyText(btn, text) {
+  navigator.clipboard.writeText(text).then(() => {
+    const orig = btn.innerHTML;
+    btn.textContent = "Copied!";
+    setTimeout(() => btn.innerHTML = orig, 1500);
+  });
+}
+
+// ===== HOOK GENERATOR =====
+async function runHookGenerator() {
+  const topic = document.getElementById("hg-topic").value.trim();
+  if (!topic) { document.getElementById("hg-topic").focus(); return; }
+  const platform = document.getElementById("hg-platform").value;
+  const tone = document.getElementById("hg-tone").value;
+  const btn = document.getElementById("hg-btn");
+  const area = document.getElementById("hg-results");
+  btn.disabled = true; btn.innerHTML = '<i class="ti ti-loader-2"></i> Generating...';
+  area.innerHTML = loadingHTML("#ca8a04", "AI 5 viral hooks bana raha hai...");
+  try {
+    const hooks = await callAI(`Generate exactly 5 viral scroll-stopping hooks for:
+Topic: ${topic}, Platform: ${platform}, Tone: ${tone}
+Return ONLY a JSON array of 5 strings. Example: ["Hook 1","Hook 2","Hook 3","Hook 4","Hook 5"]`);
+    area.innerHTML = hooks.map((h, i) => `
+      <div class="result-card">
+        <div class="rc-header"><span class="rc-badge" style="background:#fefce8;color:#854d0e">Hook ${i+1}</span></div>
+        <div class="rc-text">${h}</div>
+        <div class="rc-footer"><button class="copy-btn" onclick="copyText(this,${JSON.stringify(h)})"><i class="ti ti-copy"></i> Copy</button></div>
+      </div>`).join("");
+  } catch(e) { area.innerHTML = '<div class="empty-state"><i class="ti ti-alert-circle"></i><p>Error aaya. Dobara try karo.</p></div>'; }
+  btn.disabled = false; btn.innerHTML = '<i class="ti ti-sparkles"></i> 5 Hooks Generate Karo';
+}
+
+// ===== CAPTION WRITER =====
+async function runCaptionWriter() {
+  const topic = document.getElementById("cw-topic").value.trim();
+  if (!topic) { document.getElementById("cw-topic").focus(); return; }
+  const platform = document.getElementById("cw-platform").value;
+  const tone = document.getElementById("cw-tone").value;
+  const lang = document.getElementById("cw-lang").value;
+  const length = document.getElementById("cw-length").value;
+  const btn = document.getElementById("cw-btn");
+  const area = document.getElementById("cw-results");
+  btn.disabled = true; btn.innerHTML = '<i class="ti ti-loader-2"></i> Generating...';
+  area.innerHTML = loadingHTML("#059669", "AI captions likh raha hai...");
+  try {
+    const caps = await callAI(`Write 3 different social media captions:
+Topic: ${topic}, Platform: ${platform}, Tone: ${tone}, Language: ${lang}, Length: ${length}
+Return ONLY a JSON array of 3 strings. Include emojis. For Long include hashtags.`);
+    area.innerHTML = caps.map((c, i) => `
+      <div class="result-card">
+        <div class="rc-header"><span class="rc-badge" style="background:#d1fae5;color:#065f46">Option ${i+1}</span></div>
+        <div class="rc-text">${c}</div>
+        <div class="rc-footer"><button class="copy-btn" onclick="copyText(this,${JSON.stringify(c)})"><i class="ti ti-copy"></i> Copy</button></div>
+      </div>`).join("");
+  } catch(e) { area.innerHTML = '<div class="empty-state"><i class="ti ti-alert-circle"></i><p>Error aaya. Dobara try karo.</p></div>'; }
+  btn.disabled = false; btn.innerHTML = '<i class="ti ti-pencil"></i> 3 Captions Generate Karo';
+}
+
+// ===== HASHTAG ANALYZER =====
+async function runHashtagAnalyzer() {
+  const topic = document.getElementById("ha-topic").value.trim();
+  if (!topic) { document.getElementById("ha-topic").focus(); return; }
+  const platform = document.getElementById("ha-platform").value;
+  const niche = document.getElementById("ha-niche").value;
+  const btn = document.getElementById("ha-btn");
+  const area = document.getElementById("ha-results");
+  btn.disabled = true; btn.innerHTML = '<i class="ti ti-loader-2"></i> Dhund raha hai...';
+  area.innerHTML = loadingHTML("#0284c7", "Best hashtags dhund rahe hain...");
+  try {
+    const tags = await callAI(`Generate hashtags for Platform: ${platform}, Niche: ${niche}, Topic: ${topic}
+Return ONLY JSON: {"high":["#tag1","#tag2","#tag3","#tag4","#tag5"],"mid":["#tag1","#tag2","#tag3","#tag4","#tag5"],"niche":["#tag1","#tag2","#tag3","#tag4","#tag5"]}
+high=1M+ posts, mid=100K-1M, niche=under 100K`);
+    const all = [...tags.high, ...tags.mid, ...tags.niche].join(" ");
+    area.innerHTML = `
+      <div class="legend">
+        <div class="legend-item"><div class="l-dot" style="background:#059669"></div>High reach (1M+)</div>
+        <div class="legend-item"><div class="l-dot" style="background:#0284c7"></div>Medium (100K-1M)</div>
+        <div class="legend-item"><div class="l-dot" style="background:#7c3aed"></div>Niche (Low competition)</div>
+      </div>
+      <div class="ht-section"><div class="ht-sec-title">High Reach</div><div class="pills">${tags.high.map(h=>`<span class="pill pill-green">${h}</span>`).join("")}</div></div>
+      <div class="ht-section"><div class="ht-sec-title">Medium Reach</div><div class="pills">${tags.mid.map(h=>`<span class="pill pill-blue">${h}</span>`).join("")}</div></div>
+      <div class="ht-section"><div class="ht-sec-title">Niche (Best for growth)</div><div class="pills">${tags.niche.map(h=>`<span class="pill pill-purple">${h}</span>`).join("")}</div></div>
+      <button class="copy-all" id="copy-all-btn" onclick="copyText(document.getElementById('copy-all-btn'),${JSON.stringify(all)})"><i class="ti ti-copy"></i> Sab copy karo (${tags.high.length+tags.mid.length+tags.niche.length})</button>`;
+  } catch(e) { area.innerHTML = '<div class="empty-state"><i class="ti ti-alert-circle"></i><p>Error aaya. Dobara try karo.</p></div>'; }
+  btn.disabled = false; btn.innerHTML = '<i class="ti ti-hash"></i> Hashtags Dhundo';
+}
+
+// ===== BLOG POST GENERATOR =====
+async function runBlogGenerator() {
+  const topic = document.getElementById("bp-topic").value.trim();
+  if (!topic) { document.getElementById("bp-topic").focus(); return; }
+  const lang = document.getElementById("bp-lang").value;
+  const length = document.getElementById("bp-length").value;
+  const tone = document.getElementById("bp-tone").value;
+  const audience = document.getElementById("bp-audience").value;
+  const keywords = document.getElementById("bp-keywords").value.trim();
+  const btn = document.getElementById("bp-btn");
+  const area = document.getElementById("bp-results");
+  btn.disabled = true; btn.innerHTML = '<i class="ti ti-loader-2"></i> Likh raha hai...';
+  area.innerHTML = loadingHTML("#ea580c", "AI blog post likh raha hai... (30-40 sec)");
+  try {
+    const blog = await callAI(`Write a complete blog post:
+Topic: ${topic}, Language: ${lang}, Length: ${length}, Tone: ${tone}, Audience: ${audience}, Keywords: ${keywords||"none"}
+Return ONLY JSON: {"title":"SEO title here","body":"full post with ## for subheadings"}`, 1500);
+    const words = blog.body.split(/\s+/).length;
+    const formatted = blog.body.replace(/## (.+)/g,'<h3>$1</h3>').replace(/\n\n/g,'<br><br>').replace(/\n/g,'<br>');
+    area.innerHTML = `
+      <div class="result-card">
+        <span style="font-size:11px;font-weight:600;background:#ffedd5;color:#9a3412;padding:3px 10px;border-radius:999px;display:inline-block;margin-bottom:10px">SEO Title</span>
+        <div class="blog-heading">${blog.title}</div>
+        <div style="border-top:1px solid var(--border);padding-top:14px">
+          <div class="blog-word-count"><i class="ti ti-file-text"></i> ~${words} words</div>
+          <div class="blog-body">${formatted}</div>
+        </div>
+        <div class="rc-footer" style="margin-top:14px;gap:8px;display:flex;flex-wrap:wrap">
+          <button class="copy-btn" id="copy-full" onclick="copyText(document.getElementById('copy-full'),${JSON.stringify(blog.title+'\n\n'+blog.body)})"><i class="ti ti-copy"></i> Full post copy karo</button>
+          <button class="copy-btn" id="copy-title" onclick="copyText(document.getElementById('copy-title'),${JSON.stringify(blog.title)})"><i class="ti ti-heading"></i> Sirf title copy karo</button>
+        </div>
+      </div>`;
+  } catch(e) { area.innerHTML = '<div class="empty-state"><i class="ti ti-alert-circle"></i><p>Error aaya. Dobara try karo.</p></div>'; }
+  btn.disabled = false; btn.innerHTML = '<i class="ti ti-news"></i> Blog Post Generate Karo';
+}
+</script>
+</body>
+</html>
